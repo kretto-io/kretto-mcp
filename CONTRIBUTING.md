@@ -90,6 +90,12 @@ generated file by hand — `make gen-check` runs in CI.
   change affects them;
 - the checks above must pass; CI runs the same checks.
 
+## Releases
+
+A tag `v*` on a green `main` runs GoReleaser (archives, checksums, SBOM), builds and pushes the
+multi-arch image `ghcr.io/kretto-io/kretto-mcp` and signs it with cosign (keyless); a tag `chart-v*`
+publishes `charts/kretto-mcp` to `oci://ghcr.io/kretto-io/charts` and signs the chart.
+
 ## Sign-off (DCO)
 
 There is no CLA. Every commit must be signed off:

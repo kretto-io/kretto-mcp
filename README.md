@@ -19,9 +19,19 @@ identity of the caller that opened it.
 ## How it works
 
 ```
-  MCP client (agent, IDE)                           kretto-mcp                       kretto
-     stdio JSON-RPC  ───────────────►  tools (jobs, executions,      ── HTTP + Bearer ──►  HTTP API  ──►  Job / CronJob
-     or POST /mcp    ◄───────────────   cronjobs, actions)             GET/POST /api/v1/*    (namespace)    (Kubernetes)
+  MCP client (agent, IDE)
+        │
+        │  stdio JSON-RPC  or  POST /mcp
+        ▼
+  kretto-mcp
+        │
+        │  tools: jobs, executions, cronjobs, actions
+        │  HTTP + Bearer  ·  GET/POST /api/v1/*
+        ▼
+  kretto  (HTTP API, one namespace)
+        │
+        ▼
+  Job / CronJob  (Kubernetes)
 ```
 
 - **Transports.** `stdio` by default (the MCP client starts the binary); `-http-addr` serves MCP
@@ -228,23 +238,6 @@ ServiceMonitor, optional TLS in the pod. It takes credentials from existing Secr
 
 The image is `ghcr.io/kretto-io/kretto-mcp:<release tag>` (linux/amd64, linux/arm64, signed with
 cosign keyless). The binary uses stdio unless `-http-addr` is given.
-
-## Build and test
-
-`make help` lists the targets: `build`, `test`, `vet`, `fmt-check`, `cov`, `gen`, `gen-check`,
-`docker-build`, `chart-check`, `chart-unittest` — the details are in [CONTRIBUTING.md](CONTRIBUTING.md).
-A tag `v*` runs GoReleaser, pushes the multi-arch image, signs it and attaches an SBOM; a tag
-`chart-v*` publishes the chart to `oci://ghcr.io/kretto-io/charts`.
-
-## Project status
-
-- `kretto-mcp` is **pre-1.0**: tool names, schemas and flags may change between minor releases.
-- The OSS tree builds on its own; an enterprise build adds behaviour through the `enterprise` build
-  tag and the extension seam — nothing enterprise-specific lives here. Per-human identity and scopes
-  belong to the enterprise edition: in OSS kretto a bearer token names a consumer, not a person.
-- Several packages are ported from kretto (`internal/ttlmap`, `internal/ratelimit`, `internal/files`,
-  `internal/hotvalue`, `internal/tlsconfig`, `internal/tlsconfig/hotreload`, `internal/testutil`) —
-  Apache License 2.0, see [NOTICE](NOTICE).
 
 ## Contributing
 
