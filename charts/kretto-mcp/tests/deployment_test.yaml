@@ -10,7 +10,7 @@ tests:
     asserts:
       - equal:
           path: spec.template.spec.containers[0].image
-          value: ghcr.io/kretto-io/kretto-mcp:v0.31.0
+          value: ghcr.io/kretto-io/kretto-mcp:v0.31.1
       - contains:
           path: spec.template.spec.containers[0].env
           content:
