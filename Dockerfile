@@ -27,6 +27,9 @@ RUN CGO_ENABLED=0 GOOS="${TARGETOS:-$(go env GOOS)}" GOARCH="${TARGETARCH:-$(go 
 
 FROM alpine:3.24.4
 
+# Ownership marker of the MCP Registry: the label value must match the server name in server.json.
+LABEL io.modelcontextprotocol.server.name="io.github.kretto-io/kretto-mcp"
+
 # ca-certificates are needed for outgoing TLS: the kretto API over https and the OTLP collector.
 RUN apk --no-cache add ca-certificates && \
     addgroup -S appgroup && adduser -S appuser -G appgroup

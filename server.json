@@ -1,0 +1,20 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.kretto-io/kretto-mcp",
+  "title": "kretto-mcp",
+  "description": "MCP server for kretto - exposes jobs, executions, cronjobs and Actions to LLM agents",
+  "repository": {
+    "url": "https://github.com/kretto-io/kretto-mcp",
+    "source": "github"
+  },
+  "version": "0.31.0",
+  "packages": [
+    {
+      "registryType": "oci",
+      "identifier": "ghcr.io/kretto-io/kretto-mcp:v0.31.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
