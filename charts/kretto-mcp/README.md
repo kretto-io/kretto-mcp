@@ -69,7 +69,7 @@ kretto Secret key, not a Kubernetes user.
 
 | Value | Default | Purpose |
 |---|---|---|
-| `image.registry` / `image.repository` / `image.tag` | `ghcr.io` / `kretto-io/kretto-mcp` / `v0.31.0` | image and immutable release tag |
+| `image.registry` / `image.repository` / `image.tag` | `ghcr.io` / `kretto-io/kretto-mcp` / `v0.31.1` | image and immutable release tag |
 | `service.port` | `8081` | MCP port inside the pod (`HTTP_ADDR=:<port>`); the Service and the Ingress use it |
 | `kretto.url` | `http://kretto.kretto.svc:8080` | base URL of the kretto HTTP API (`KRETTO_URL`) |
 | `kretto.tokenSecretName` / `.tokenSecretKey` | `""` / `kretto-token` | existing Secret with the kretto service token (static mode) |
