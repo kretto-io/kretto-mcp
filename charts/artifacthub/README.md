@@ -1,28 +1,20 @@
 # Artifact Hub repository metadata
 
-Artifact Hub verifies that a chart repository belongs to the publisher: the file `kretto-mcp.yml`
-(`repositoryID: <id>`) is published once per OCI namespace as an OCI artifact tagged
-`artifacthub.io`; the tag is not a chart version, so it does not show up as an installable version.
+Artifact Hub verifies that the chart repository `kretto-mcp` belongs to this publisher: the file
+`kretto-mcp.yml` (`repositoryID: <id>`) is published once per OCI namespace as an OCI artifact
+tagged `artifacthub.io`; the tag is not a chart version, so it does not show up as an installable
+version. The ID is the `repository_id` that Artifact Hub issued when the repository
+(`oci://ghcr.io/kretto-io/charts/kretto-mcp`, kind Helm) was registered.
 
-The file is **not in the tree**: the ID is issued by Artifact Hub when the repository is registered,
-so a value copied from another repository (for example kretto) would be wrong. The order is:
+Publish it once — repeat only if the repository ID changes:
 
-1. Register the repository in Artifact Hub (kind Helm, URL `oci://ghcr.io/kretto-io/charts`) after
-   the first chart release is pushed; the repository ID is shown on the repository page.
-2. Create `charts/artifacthub/kretto-mcp.yml` with that ID:
+```bash
+cd charts/artifacthub
+oras login ghcr.io -u <user>   # PAT with write:packages
+oras push "ghcr.io/kretto-io/charts/kretto-mcp:artifacthub.io" \
+  --config /dev/null:application/vnd.cncf.artifacthub.config.v1+yaml \
+  "kretto-mcp.yml:application/vnd.cncf.artifacthub.repository-metadata.layer.v1.yaml"
+```
 
-   ```yaml
-   repositoryID: <the Artifact Hub repository id>
-   ```
-
-3. Push the metadata:
-
-   ```bash
-   cd charts/artifacthub
-   oras login ghcr.io -u <user>   # PAT with write:packages
-   oras push "ghcr.io/kretto-io/charts/kretto-mcp:artifacthub.io" \
-     --config /dev/null:application/vnd.cncf.artifacthub.config.v1+yaml \
-     "kretto-mcp.yml:application/vnd.cncf.artifacthub.repository-metadata.layer.v1.yaml"
-   ```
-
-Artifact Hub picks the file up on the next repository processing run (~30 min).
+Artifact Hub picks the file up on the next repository processing run (~30 min); the repository then
+gets the "Verified publisher" badge (`verified_publisher: true` in the package API).
