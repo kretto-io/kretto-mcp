@@ -236,23 +236,12 @@ cosign keyless). The binary uses stdio unless `-http-addr` is given.
 A tag `v*` runs GoReleaser, pushes the multi-arch image, signs it and attaches an SBOM; a tag
 `chart-v*` publishes the chart to `oci://ghcr.io/kretto-io/charts`.
 
-## What kretto-mcp is not
-
-- **Not another [kretto](https://github.com/kretto-io/kretto).** It holds no state and runs no jobs:
-  everything a tool does is one kretto HTTP call.
-- **Not a Kubernetes client.** It never reads a kubeconfig and never calls the Kubernetes API; what the
-  agent may do is bounded by the kretto token it holds and the tool exposure of the deployment.
-- **Not an authorization system.** In OSS kretto a bearer token is a named consumer, not a person: the
-  token name is the identity. Per-human identity and scopes belong to the enterprise edition: the OSS
-  tree carries only the extension seam (the `enterprise` build tag) and no enterprise behaviour.
-- **Not a prompt/sampling server.** Server-to-client requests are not used; the server only answers
-  `tools/list` and `tools/call`.
-
 ## Project status
 
 - `kretto-mcp` is **pre-1.0**: tool names, schemas and flags may change between minor releases.
 - The OSS tree builds on its own; an enterprise build adds behaviour through the `enterprise` build
-  tag and the extension seam — nothing enterprise-specific lives here.
+  tag and the extension seam — nothing enterprise-specific lives here. Per-human identity and scopes
+  belong to the enterprise edition: in OSS kretto a bearer token names a consumer, not a person.
 - Several packages are ported from kretto (`internal/ttlmap`, `internal/ratelimit`, `internal/files`,
   `internal/hotvalue`, `internal/tlsconfig`, `internal/tlsconfig/hotreload`, `internal/testutil`) —
   Apache License 2.0, see [NOTICE](NOTICE).
