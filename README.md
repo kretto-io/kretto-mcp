@@ -7,6 +7,7 @@
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![MCP Registry](https://img.shields.io/badge/MCP_Registry-kretto--mcp-blue)](https://registry.modelcontextprotocol.io/?q=kretto-mcp)
 [![Artifact Hub](https://img.shields.io/endpoint?url=https://artifacthub.io/badge/repository/kretto-mcp)](https://artifacthub.io/packages/helm/kretto-mcp/kretto-mcp)
+[![kretto-mcp MCP server](https://glama.ai/mcp/servers/kretto-io/kretto-mcp/badges/score.svg)](https://glama.ai/mcp/servers/kretto-io/kretto-mcp)
 
 kretto-mcp is a [Model Context Protocol](https://modelcontextprotocol.io) server that speaks to the
 kretto HTTP API with a bearer token. An MCP client (an IDE agent, a chat client) connects over stdio
@@ -244,7 +245,8 @@ cosign keyless). The binary uses stdio unless `-http-addr` is given.
 The chart is listed on [Artifact Hub](https://artifacthub.io/packages/helm/kretto-mcp/kretto-mcp),
 the server metadata is in the official
 [MCP Registry](https://registry.modelcontextprotocol.io/?q=kretto-mcp)
-(`io.github.kretto-io/kretto-mcp`).
+(`io.github.kretto-io/kretto-mcp`). The tools and the quality score of the server can be browsed on
+[Glama](https://glama.ai/mcp/servers/kretto-io/kretto-mcp).
 
 ## Contributing
 
