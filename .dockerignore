@@ -1,0 +1,18 @@
+# Build context: only what `go build` needs.
+.git
+.github
+.gitlab*
+.gitignore
+.vscode
+.clinerules
+api
+charts
+docs
+memory-bank
+Makefile
+.env*
+coverage.out
+*.test
+*.log
+# Local build output (make build)
+/kretto-mcp

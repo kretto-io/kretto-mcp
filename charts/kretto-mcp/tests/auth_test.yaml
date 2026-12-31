@@ -1,0 +1,135 @@
+# MCP endpoint authentication contract: the static gate, the kretto service token and the
+# token-forwarding mode must never be rendered in a combination the server refuses at start.
+suite: endpoint authentication modes
+templates:
+  - templates/deployment.yaml
+release:
+  name: kretto-mcp
+  namespace: kretto-mcp
+tests:
+  - it: renders no credential env by default
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[0].env[?(@.name == "KRETTO_TOKEN")]
+
+  - it: passes the kretto service token from an existing Secret
+    set:
+      kretto.tokenSecretName: kretto-mcp-auth
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: KRETTO_TOKEN
+            valueFrom:
+              secretKeyRef:
+                name: "kretto-mcp-auth"
+                key: "kretto-token"
+
+  - it: passes the static gate token from an existing Secret
+    set:
+      http.auth.secretName: kretto-mcp-auth
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: HTTP_AUTH_TOKEN
+            valueFrom:
+              secretKeyRef:
+                name: "kretto-mcp-auth"
+                key: "http-auth-token"
+      - notExists:
+          path: spec.template.spec.containers[0].env[?(@.name == "HTTP_FORWARD_TOKEN")]
+
+  - it: honours custom Secret keys of both credentials
+    set:
+      kretto.tokenSecretName: kretto-mcp-auth
+      kretto.tokenSecretKey: token
+      http.auth.secretName: kretto-mcp-gate
+      http.auth.secretKey: gate
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: KRETTO_TOKEN
+            valueFrom:
+              secretKeyRef:
+                name: "kretto-mcp-auth"
+                key: "token"
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: HTTP_AUTH_TOKEN
+            valueFrom:
+              secretKeyRef:
+                name: "kretto-mcp-gate"
+                key: "gate"
+
+  - it: renders the passthrough mode without any KRETTO_TOKEN
+    set:
+      http.forwardToken: true
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: HTTP_FORWARD_TOKEN
+            value: "true"
+      - notExists:
+          path: spec.template.spec.containers[0].env[?(@.name == "KRETTO_TOKEN")]
+      - notExists:
+          path: spec.template.spec.containers[0].env[?(@.name == "HTTP_AUTH_TOKEN")]
+
+  - it: passes the per-client tool profiles with token forwarding
+    set:
+      http.forwardToken: true
+      http.toolProfiles: "mcp-ro=all;mcp-rw=all:write"
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: HTTP_TOOL_PROFILES
+            value: "mcp-ro=all;mcp-rw=all:write"
+
+  - it: fails when token forwarding is combined with the kretto service token
+    set:
+      http.forwardToken: true
+      kretto.tokenSecretName: kretto-mcp-auth
+    asserts:
+      - failedTemplate:
+          errorMessage: "http.forwardToken and kretto.tokenSecretName are mutually exclusive: with token forwarding the kretto token comes from the MCP HTTP request"
+
+  - it: fails when token forwarding is combined with the static gate
+    set:
+      http.forwardToken: true
+      http.auth.secretName: kretto-mcp-auth
+    asserts:
+      - failedTemplate:
+          errorMessage: "http.forwardToken and http.auth.secretName are mutually exclusive: the gate token and the forwarded token would share the Authorization header"
+
+  - it: fails when tool profiles are set without token forwarding
+    set:
+      http.toolProfiles: "mcp-ro=all"
+    asserts:
+      - failedTemplate:
+          errorMessage: "http.toolProfiles requires http.forwardToken=true"
+
+  - it: passes the stateless switch, the idle timeout and the trusted proxies
+    set:
+      http.stateless: true
+      http.sessionTimeout: 5m
+      http.trustedProxies: "10.0.0.0/8,192.168.0.0/16"
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: HTTP_STATELESS
+            value: "true"
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: HTTP_SESSION_TIMEOUT
+            value: "5m"
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: HTTP_TRUSTED_PROXIES
+            value: "10.0.0.0/8,192.168.0.0/16"

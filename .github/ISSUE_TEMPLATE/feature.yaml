@@ -1,0 +1,43 @@
+name: Feature request
+description: Propose a new capability or a change in behaviour
+title: "[FEATURE] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping make kretto-mcp better! kretto-mcp has a deliberately narrow
+        scope — see "What kretto-mcp is not" in the README before proposing a new
+        capability.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Is your feature request related to a problem? Please describe
+      description: A clear and concise description of what the problem is.
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Describe the solution you would like
+      description: A clear and concise description of what you want to happen.
+    validations:
+      required: false
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Describe alternatives you have considered
+      description: Other solutions, workarounds or features you considered.
+    validations:
+      required: false
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Links, an example tool call, a kretto API call or a Helm snippet.
+    validations:
+      required: false

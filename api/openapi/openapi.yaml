@@ -1,0 +1,1930 @@
+components:
+  schemas:
+    ActionExecutionPage:
+      properties:
+        actions:
+          items:
+            type: string
+          type: array
+        items:
+          items:
+            $ref: '#/components/schemas/ActionExecutionResponse'
+          type: array
+        page:
+          type: integer
+        page_size:
+          type: integer
+        total:
+          type: integer
+      required:
+      - items
+      - page
+      - page_size
+      - total
+      type: object
+    ActionExecutionResponse:
+      properties:
+        action:
+          type: string
+        attempts:
+          type: integer
+        created_at:
+          format: date-time
+          type: string
+        delivery:
+          $ref: '#/components/schemas/DeliveryStatus'
+        duration:
+          description: Compact Go duration in its canonical form ("168h", "1m30s",
+            "500ms")
+          example: 1m30s
+          type: string
+        id:
+          type: string
+        job_name:
+          type: string
+        last_start_time:
+          format: date-time
+          type: string
+        name:
+          type: string
+        outcome:
+          $ref: '#/components/schemas/ExecutionOutcome'
+        start_time:
+          format: date-time
+          type: string
+        state:
+          type: string
+      required:
+      - action
+      - job_name
+      - name
+      - state
+      type: object
+    ActionResponse:
+      properties:
+        name:
+          type: string
+        spec:
+          additionalProperties: true
+          description: Action spec; the same shape as the Action CRD spec (config/crd/kretto.io_actions.yaml)
+          type: object
+      required:
+      - name
+      - spec
+      type: object
+    ActionSummary:
+      properties:
+        enabled:
+          type: boolean
+        limit:
+          type: integer
+        manual_run:
+          type: boolean
+        name:
+          type: string
+        payload_fields:
+          items:
+            type: string
+          type: array
+        schedule:
+          type: string
+        spec:
+          additionalProperties: true
+          description: Action spec; the same shape as the Action CRD spec (config/crd/kretto.io_actions.yaml)
+          type: object
+      required:
+      - enabled
+      - limit
+      - manual_run
+      - name
+      type: object
+    ActionSummaryPage:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/ActionSummary'
+          type: array
+        page:
+          type: integer
+        page_size:
+          type: integer
+        total:
+          type: integer
+      required:
+      - items
+      - page
+      - page_size
+      - total
+      type: object
+    AuthStatusResponse:
+      properties:
+        authenticated:
+          type: boolean
+        enabled:
+          type: boolean
+        method:
+          type: string
+        username:
+          type: string
+      required:
+      - authenticated
+      - enabled
+      type: object
+    CreateJobResponse:
+      properties:
+        duplicate:
+          type: boolean
+        id:
+          type: string
+        message:
+          type: string
+        status:
+          type: string
+        type:
+          type: string
+      required:
+      - duplicate
+      - id
+      - message
+      - status
+      - type
+      type: object
+    CronJobPage:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/CronJobResponse'
+          type: array
+        page:
+          type: integer
+        page_size:
+          type: integer
+        total:
+          type: integer
+      required:
+      - items
+      - page
+      - page_size
+      - total
+      type: object
+    CronJobResponse:
+      properties:
+        action:
+          type: string
+        last_schedule_time:
+          format: date-time
+          type: string
+        name:
+          type: string
+        schedule:
+          type: string
+        state:
+          type: string
+        suspend:
+          type: boolean
+      required:
+      - action
+      - name
+      - schedule
+      - state
+      - suspend
+      type: object
+    DeliveryAttempt:
+      properties:
+        attemptNumber:
+          type: integer
+        duration:
+          description: Compact Go duration in its canonical form ("168h", "1m30s",
+            "500ms")
+          example: 1m30s
+          type: string
+        error:
+          type: string
+        method:
+          type: string
+        replay:
+          type: boolean
+        statusCode:
+          type: integer
+        timestamp:
+          format: date-time
+          type: string
+        url:
+          type: string
+      required:
+      - attemptNumber
+      - duration
+      - statusCode
+      - timestamp
+      type: object
+    DeliveryStatus:
+      properties:
+        attempts:
+          items:
+            $ref: '#/components/schemas/DeliveryAttempt'
+          type: array
+        lastAttemptAt:
+          format: date-time
+          type: string
+        nextRetryTime:
+          format: date-time
+          type: string
+        state:
+          type: string
+      required:
+      - state
+      type: object
+    ErrorResponse:
+      properties:
+        code:
+          type: integer
+        error:
+          type: string
+        message:
+          type: string
+        reason:
+          type: string
+      required:
+      - error
+      type: object
+    ExecutionOutcome:
+      properties:
+        duration:
+          description: Compact Go duration in its canonical form ("168h", "1m30s",
+            "500ms")
+          example: 1m30s
+          type: string
+        finishedAt:
+          format: date-time
+          type: string
+        reason:
+          type: string
+      type: object
+    ExecutionRejection:
+      properties:
+        action:
+          type: string
+        at:
+          format: date-time
+          type: string
+        reason:
+          type: string
+        recoverable:
+          type: boolean
+      required:
+      - reason
+      - recoverable
+      type: object
+    ExecutionResultResponse:
+      properties:
+        actionName:
+          type: string
+        completionTime:
+          format: date-time
+          type: string
+        deliveryState:
+          type: string
+        duration:
+          type: string
+        executionName:
+          type: string
+        id:
+          type: string
+        reason:
+          type: string
+        recordExpiresAt:
+          format: date-time
+          type: string
+        rejection:
+          $ref: '#/components/schemas/ExecutionRejection'
+        startTime:
+          format: date-time
+          type: string
+        status:
+          type: string
+      required:
+      - actionName
+      - deliveryState
+      - duration
+      - executionName
+      - id
+      - reason
+      - startTime
+      - status
+      type: object
+    JobPage:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/JobResponse'
+          type: array
+        page:
+          type: integer
+        page_size:
+          type: integer
+        total:
+          type: integer
+      required:
+      - items
+      - page
+      - page_size
+      - total
+      type: object
+    JobResponse:
+      properties:
+        action:
+          type: string
+        duration:
+          type: integer
+        duration_text:
+          type: string
+        id:
+          type: string
+        name:
+          type: string
+        parallelism:
+          type: integer
+        reason:
+          type: string
+        started_at:
+          format: date-time
+          type: string
+        state:
+          type: string
+        state_kube:
+          type: string
+        suspend:
+          type: boolean
+        terminal:
+          type: boolean
+      required:
+      - action
+      - duration
+      - name
+      - parallelism
+      - state
+      - state_kube
+      - suspend
+      - terminal
+      type: object
+    JobTask:
+      properties:
+        id:
+          type: string
+        meta:
+          description: Any JSON value
+        payload:
+          description: Any JSON value
+        source:
+          type: string
+        trace_context:
+          $ref: '#/components/schemas/TraceContext'
+        type:
+          type: string
+        user_id:
+          type: string
+      required:
+      - id
+      - meta
+      - payload
+      - type
+      - user_id
+      type: object
+    LoginRequest:
+      properties:
+        password:
+          type: string
+        username:
+          type: string
+      required:
+      - password
+      - username
+      type: object
+    LoginResponse:
+      properties:
+        authenticated:
+          type: boolean
+        username:
+          type: string
+      required:
+      - authenticated
+      - username
+      type: object
+    LogoutResponse:
+      properties:
+        authenticated:
+          type: boolean
+        logoutURL:
+          type: string
+      required:
+      - authenticated
+      type: object
+    QueueDeleteRequest:
+      properties:
+        ids:
+          items:
+            type: string
+          type: array
+      required:
+      - ids
+      type: object
+    QueueDeleteResponse:
+      properties:
+        deleted:
+          type: integer
+      required:
+      - deleted
+      type: object
+    QueueLengthResponse:
+      properties:
+        job_type:
+          type: string
+        length:
+          type: integer
+        queue_type:
+          type: string
+        timestamp:
+          type: string
+      required:
+      - length
+      - queue_type
+      - timestamp
+      type: object
+    QueueMessageUpdateResponse:
+      properties:
+        status:
+          type: string
+      required:
+      - status
+      type: object
+    QueueMessagesPage:
+      properties:
+        limit:
+          type: integer
+        messages:
+          items:
+            description: Any JSON value
+          type: array
+        next_cursor:
+          type: string
+        total:
+          type: integer
+        truncated:
+          type: boolean
+      required:
+      - limit
+      - messages
+      - total
+      - truncated
+      type: object
+    QueueRequeueRequest:
+      properties:
+        all:
+          type: boolean
+        ids:
+          items:
+            type: string
+          type: array
+      required:
+      - all
+      - ids
+      type: object
+    QueueRequeueResponse:
+      properties:
+        remaining:
+          type: integer
+        requeued:
+          type: integer
+        skipped:
+          items:
+            $ref: '#/components/schemas/RequeueSkip'
+          type: array
+      required:
+      - requeued
+      - skipped
+      type: object
+    ReplayDeliveryResponse:
+      properties:
+        actionExecution:
+          type: string
+        message:
+          type: string
+        requestedAt:
+          format: date-time
+          type: string
+        status:
+          type: string
+      required:
+      - actionExecution
+      - message
+      - requestedAt
+      - status
+      type: object
+    RequeueSkip:
+      properties:
+        id:
+          type: string
+        reason:
+          type: string
+      required:
+      - id
+      - reason
+      type: object
+    RunCronJobResponse:
+      properties:
+        cronjob:
+          type: string
+        id:
+          type: string
+        message:
+          type: string
+        requestedAt:
+          format: date-time
+          type: string
+        status:
+          type: string
+        type:
+          type: string
+      required:
+      - cronjob
+      - id
+      - message
+      - requestedAt
+      - status
+      - type
+      type: object
+    TraceContext:
+      properties:
+        baggage:
+          type: string
+        traceparent:
+          type: string
+        tracestate:
+          type: string
+      required:
+      - traceparent
+      type: object
+  securitySchemes:
+    bearerAuth:
+      description: Static Bearer token of an external system
+      scheme: bearer
+      type: http
+    sessionCookie:
+      description: Web console session cookie set by POST /api/v1/auth/login (web-session-cookie-name
+        setting)
+      in: cookie
+      name: kretto-session
+      type: apiKey
+info:
+  description: 'HTTP API of the kretto Action Controller: task admission and result
+    polling for external systems, resources and queue operations for the web console.
+    This file is generated by tools/openapi from the operation table in tools/openapi/spec.go;
+    do not edit it manually. Run `make openapi` after changing the table'
+  title: kretto HTTP API
+  version: v1
+openapi: 3.0.3
+paths:
+  /api/v1/action-executions:
+    get:
+      description: Returns a page of the ActionExecution records filtered by the query
+        parameters.
+      operationId: listActionExecutions
+      parameters:
+      - description: Action name filter
+        in: query
+        name: action
+        schema:
+          type: string
+      - description: Execution state filter
+        in: query
+        name: state
+        schema:
+          type: string
+      - description: Task id filter
+        in: query
+        name: id
+        schema:
+          type: string
+      - description: 'Filter by delivery state: only `failed` is accepted'
+        in: query
+        name: delivery
+        schema:
+          enum:
+          - failed
+          type: string
+      - description: Page number (1-based)
+        in: query
+        name: page
+        schema:
+          default: 1
+          minimum: 1
+          type: integer
+      - description: Entries per page; values above 100 are clamped to 100
+        in: query
+        name: page_size
+        schema:
+          default: 20
+          minimum: 1
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionExecutionPage'
+          description: A page of ActionExecutions
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Invalid `delivery`, `page` or `page_size`
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: 'Authorization is missing or invalid: neither a Bearer token
+            nor a session cookie was accepted'
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: 'The endpoint is available to the web console only: a Bearer-only
+            request is rejected'
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Internal error
+      security:
+      - sessionCookie: []
+      summary: List ActionExecutions
+      tags:
+      - action-executions
+      x-audience: frontend
+  /api/v1/action-executions/{id}:
+    get:
+      description: Returns the ActionExecution record with its outcome and webhook
+        delivery state.
+      operationId: getActionExecution
+      parameters:
+      - description: ActionExecution name or task id
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionExecutionResponse'
+          description: The ActionExecution
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: 'Authorization is missing or invalid: neither a Bearer token
+            nor a session cookie was accepted'
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: 'The endpoint is available to the web console only: a Bearer-only
+            request is rejected'
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Action execution not found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Internal error
+      security:
+      - sessionCookie: []
+      summary: Get an ActionExecution by id
+      tags:
+      - action-executions
+      x-audience: frontend
+  /api/v1/action-executions/{id}/delivery/replay:
+    post:
+      description: Requests a new delivery attempt for an ActionExecution whose delivery
+        is in the `Failed` state.
+      operationId: replayDelivery
+      parameters:
+      - description: ActionExecution name
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReplayDeliveryResponse'
+          description: Delivery replay requested
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: 'Authorization is missing or invalid: neither a Bearer token
+            nor a session cookie was accepted'
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: 'The endpoint is available to the web console only: a Bearer-only
+            request is rejected'
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Action execution not found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Delivery is not in the `Failed` state
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Internal error
+      security:
+      - sessionCookie: []
+      summary: Request a webhook delivery replay
+      tags:
+      - action-executions
+      x-audience: frontend
+  /api/v1/actions:
+    get:
+      description: 'Returns a page of the Actions visible in the namespace. Every
+        item carries the summary view: the fields needed to choose an action and build
+        a task payload (name, enabled, manual_run, limit, schedule, payload_fields).
+        `view=full` adds the Action domain spec to every item: it contains the container,
+        the environment, the volumes and the delivery configuration, so it is meant
+        for the web console'
+      operationId: listActions
+      parameters:
+      - description: Exact Action name filter
+        in: query
+        name: name
+        schema:
+          type: string
+      - description: Filter by the enabled flag
+        in: query
+        name: enabled
+        schema:
+          type: boolean
+      - description: 'List view: summary (default) or full; full adds the Action domain
+          spec to every item'
+        in: query
+        name: view
+        schema:
+          default: summary
+          enum:
+          - summary
+          - full
+          type: string
+      - description: Page number (1-based)
+        in: query
+        name: page
+        schema:
+          default: 1
+          minimum: 1
+          type: integer
+      - description: Entries per page; values above 100 are clamped to 100
+        in: query
+        name: page_size
+        schema:
+          default: 20
+          minimum: 1
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionSummaryPage'
+          description: A page of Actions
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Invalid `name`, `enabled`, `view`, `page` or `page_size`
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: 'Authorization is missing or invalid: neither a Bearer token
+            nor a session cookie was accepted'
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Internal error
+      security:
+      - bearerAuth: []
+      - sessionCookie: []
+      summary: List Actions
+      tags:
+      - actions
+      x-audience: external
+  /api/v1/actions/{name}:
+    get:
+      description: Returns the Action name and its domain spec.
+      operationId: getAction
+      parameters:
+      - description: Action name
+        in: path
+        name: name
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionResponse'
+          description: The Action
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: 'Authorization is missing or invalid: neither a Bearer token
+            nor a session cookie was accepted'
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: 'The endpoint is available to the web console only: a Bearer-only
+            request is rejected'
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Action not found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Internal error
+      security:
+      - sessionCookie: []
+      summary: Get an Action by name
+      tags:
+      - actions
+      x-audience: frontend
+  /api/v1/auth/login:
+    post:
+      description: Verifies the credentials and sets the web session cookie. Available
+        only when web auth is configured; an unconfigured instance answers 404. Repeated
+        failures are rate-limited per client IP and per username.
+      operationId: login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        description: Web console credentials
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+          description: Signed in; the session cookie is set in the response
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Invalid request body or missing `username`/`password`
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Invalid credentials
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Web auth is not configured
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Too many failed sign-in attempts
+          headers:
+            Retry-After:
+              description: Seconds to wait before the next attempt
+              schema:
+                type: string
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Failed to create a session
+      security: []
+      summary: Sign in with a username and password
+      tags:
+      - auth
+      x-audience: public
+  /api/v1/auth/logout:
+    post:
+      description: Deletes the session behind the request cookie, if any, and clears
+        the cookie. `logoutURL` is present when an extension provides an external
+        logout address.
+      operationId: logout
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LogoutResponse'
+          description: Signed out
+      security: []
+      summary: Sign out and clear the session cookie
+      tags:
+      - auth
+      x-audience: public
+  /api/v1/auth/status:
+    get:
+      description: 'Checks the session cookie first, then the Bearer token, then the
+        extension sign-in methods. Always answers 200: `authenticated` is false when
+        no credential is accepted.'
+      operationId: getAuthStatus
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthStatusResponse'
+          description: Current auth state of the caller
+      security: []
+      summary: Report whether auth is enabled and how the caller is authenticated
+      tags:
+      - auth
+      x-audience: public
+  /api/v1/cronjobs:
+    get:
+      description: Returns a page of the CronJobs built from the cron Actions.
+      operationId: listCronJobs
+      parameters:
+      - description: Action filter (the job_type label)
+        in: query
+        name: action
+        schema:
+          type: string
+      - description: CronJob state filter (Active/Suspended)
+        in: query
+        name: state
+        schema:
+          type: string
+      - description: Page number (1-based)
+        in: query
+        name: page
+        schema:
+          default: 1
+          minimum: 1
+          type: integer
+      - description: Entries per page; values above 100 are clamped to 100
+        in: query
+        name: page_size
+        schema:
+          default: 20
+          minimum: 1
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CronJobPage'
+          description: A page of CronJobs
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: 'Invalid `page` or `page_size`: both must be positive integers'
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: 'Authorization is missing or invalid: neither a Bearer token
+            nor a session cookie was accepted'
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Internal error
+      security:
+      - bearerAuth: []
+      - sessionCookie: []
+      summary: List CronJobs
+      tags:
+      - cronjobs
+      x-audience: external
+  /api/v1/cronjobs/{name}/run:
+    post:
+      description: Creates a task from the CronJob template and enqueues it. Manual
+        runs must be enabled on the Action, and the CronJob concurrency policy must
+        allow a new run.
+      operationId: runCronJob
+      parameters:
+      - description: CronJob name
+        in: path
+        name: name
+        required: true
+        schema:
+          type: string
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunCronJobResponse'
+          description: The run is queued
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: '`disable_manual_run`: manual runs are disabled for this CronJob'
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: 'Authorization is missing or invalid: neither a Bearer token
+            nor a session cookie was accepted'
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: CronJob not found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: '`cronjob_concurrency_blocked`: the CronJob concurrency policy
+            forbids a new run'
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Internal error
+      security:
+      - bearerAuth: []
+      - sessionCookie: []
+      summary: Trigger a manual run of a CronJob
+      tags:
+      - cronjobs
+      x-audience: external
+  /api/v1/executions/{id}:
+    get:
+      description: 'Returns the result passport of the task: state, duration, webhook
+        delivery state and, for a dead task, the rejection record. An unknown id answers
+        404.'
+      operationId: getExecutionResult
+      parameters:
+      - description: Task id
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExecutionResultResponse'
+          description: Execution result
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: 'Authorization is missing or invalid: neither a Bearer token
+            nor a session cookie was accepted'
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Execution not found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Internal error
+      security:
+      - bearerAuth: []
+      - sessionCookie: []
+      summary: Poll the execution result by task id
+      tags:
+      - executions
+      x-audience: external
+  /api/v1/jobs:
+    get:
+      description: Returns a page of jobs filtered by the query parameters. Without
+        filters the first page of all jobs is returned.
+      operationId: listJobs
+      parameters:
+      - description: Action (job_type) filter
+        in: query
+        name: action
+        schema:
+          type: string
+      - description: Job state filter
+        in: query
+        name: state
+        schema:
+          type: string
+      - description: Task id filter (the job_id label)
+        in: query
+        name: id
+        schema:
+          type: string
+      - description: 'Trigger filter: api, manual, schedule, redis'
+        in: query
+        name: trigger
+        schema:
+          type: string
+      - description: Page number (1-based)
+        in: query
+        name: page
+        schema:
+          default: 1
+          minimum: 1
+          type: integer
+      - description: Entries per page; values above 100 are clamped to 100
+        in: query
+        name: page_size
+        schema:
+          default: 20
+          minimum: 1
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobPage'
+          description: A page of jobs
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: 'Invalid `page` or `page_size`: both must be positive integers'
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: 'Authorization is missing or invalid: neither a Bearer token
+            nor a session cookie was accepted'
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Internal error
+      security:
+      - bearerAuth: []
+      - sessionCookie: []
+      summary: List jobs
+      tags:
+      - jobs
+      x-audience: external
+    post:
+      description: 'Synchronous admission (the Action exists and is enabled, cron
+        gates, id ownership, dry-run Job) runs before the task is enqueued into Redis.
+        A repeat of an accepted task with the same `id` and `type` answers 201 with
+        `duplicate: true`. An admission error that is not classified lets the task
+        through (fail-open).'
+      operationId: createJob
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JobTask'
+        description: Task to execute
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateJobResponse'
+          description: Task accepted and enqueued
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: '`invalid_json`, `invalid_task` or `invalid_id` (task validation),
+            `unknown_action` (the Action does not exist), `disable_manual_run` (manual
+            runs are disabled for the cron Action)'
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: 'Authorization is missing or invalid: neither a Bearer token
+            nor a session cookie was accepted'
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: '`k8s_forbidden`: the operator has no rights to create the
+            Job'
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: '`action_disabled`, `cronjob_concurrency_blocked`, `id_reused`
+            (the id is already used by another Action)'
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: '`k8s_validation_error`: the Job manifest built from the task
+            is rejected by the API server'
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Internal error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: '`admission_unavailable`: the Kubernetes API or admission webhook
+            is temporarily unavailable; or Redis is unavailable (the reason is empty
+            for Redis)'
+          headers:
+            Retry-After:
+              description: Seconds to wait before the next attempt
+              schema:
+                type: string
+      security:
+      - bearerAuth: []
+      - sessionCookie: []
+      summary: Admit and enqueue a task
+      tags:
+      - jobs
+      x-audience: external
+  /api/v1/jobs/{id}:
+    delete:
+      description: Deletes the Job created for the task id.
+      operationId: deleteJob
+      parameters:
+      - description: Task id
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: string
+          description: Job deleted; the response body is an empty JSON string
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: 'Authorization is missing or invalid: neither a Bearer token
+            nor a session cookie was accepted'
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Job not found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Internal error
+      security:
+      - bearerAuth: []
+      - sessionCookie: []
+      summary: Delete a job
+      tags:
+      - jobs
+      x-audience: external
+    get:
+      description: Returns the current state of the Job created for the task id, including
+        the duration in canonical text form (`duration_text`).
+      operationId: getJob
+      parameters:
+      - description: Task id
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobResponse'
+          description: The job
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: 'Authorization is missing or invalid: neither a Bearer token
+            nor a session cookie was accepted'
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Job not found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Internal error
+      security:
+      - bearerAuth: []
+      - sessionCookie: []
+      summary: Get a job by task id
+      tags:
+      - jobs
+      x-audience: external
+  /api/v1/jobs/{id}/resume:
+    post:
+      description: Resumes the suspended Job (`.spec.suspend = false`). A job in a
+        terminal state cannot be resumed.
+      operationId: resumeJob
+      parameters:
+      - description: Task id
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: string
+          description: Job resumed; the response body is an empty JSON string
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: 'Authorization is missing or invalid: neither a Bearer token
+            nor a session cookie was accepted'
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Job not found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: The job is in a terminal state
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Internal error
+      security:
+      - bearerAuth: []
+      - sessionCookie: []
+      summary: Resume a suspended job
+      tags:
+      - jobs
+      x-audience: external
+  /api/v1/jobs/{id}/suspend:
+    post:
+      description: Suspends the Job (`.spec.suspend = true`). A job in a terminal
+        state cannot be suspended.
+      operationId: suspendJob
+      parameters:
+      - description: Task id
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: string
+          description: Job suspended; the response body is an empty JSON string
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: 'Authorization is missing or invalid: neither a Bearer token
+            nor a session cookie was accepted'
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Job not found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: The job is in a terminal state
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Internal error
+      security:
+      - bearerAuth: []
+      - sessionCookie: []
+      summary: Suspend a running job
+      tags:
+      - jobs
+      x-audience: external
+  /api/v1/queue/{queueType}/messages:
+    delete:
+      description: Deletes the listed messages from the queue and reports how many
+        were deleted.
+      operationId: deleteQueueMessages
+      parameters:
+      - description: Queue type
+        in: path
+        name: queueType
+        required: true
+        schema:
+          enum:
+          - QueueJobs
+          - DelayJobs
+          - DeadLetterJobs
+          type: string
+      - description: Action (job_type) name
+        in: query
+        name: action
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QueueDeleteRequest'
+        description: Ids of the messages to delete
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QueueDeleteResponse'
+          description: The messages are deleted
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unknown queue type or no `ids` provided
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: 'Authorization is missing or invalid: neither a Bearer token
+            nor a session cookie was accepted'
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: 'The endpoint is available to the web console only: a Bearer-only
+            request is rejected'
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Internal error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Redis is unavailable
+          headers:
+            Retry-After:
+              description: Seconds to wait before the next attempt
+              schema:
+                type: string
+      security:
+      - sessionCookie: []
+      summary: Delete queue messages by ids
+      tags:
+      - queue
+      x-audience: frontend
+    get:
+      description: Returns up to `limit` raw messages of the queue without removing
+        them; each message is the stored JSON task payload. Pagination uses `next_cursor`
+        from the previous page.
+      operationId: listQueueMessages
+      parameters:
+      - description: Queue type
+        in: path
+        name: queueType
+        required: true
+        schema:
+          enum:
+          - QueueJobs
+          - DelayJobs
+          - DeadLetterJobs
+          type: string
+      - description: Action (job_type) name
+        in: query
+        name: action
+        schema:
+          type: string
+      - description: Maximum number of messages; values above 1000 are clamped to
+          1000
+        in: query
+        name: limit
+        schema:
+          default: 200
+          minimum: 1
+          type: integer
+      - description: Opaque pagination cursor from `next_cursor`
+        in: query
+        name: cursor
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QueueMessagesPage'
+          description: A page of queue messages
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unknown queue type, `invalid_limit` or `invalid_cursor`
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: 'Authorization is missing or invalid: neither a Bearer token
+            nor a session cookie was accepted'
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: 'The endpoint is available to the web console only: a Bearer-only
+            request is rejected'
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Internal error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Redis is unavailable
+          headers:
+            Retry-After:
+              description: Seconds to wait before the next attempt
+              schema:
+                type: string
+      security:
+      - sessionCookie: []
+      summary: Read a page of queue messages
+      tags:
+      - queue
+      x-audience: frontend
+  /api/v1/queue/{queueType}/messages/{id}:
+    put:
+      description: Replaces the stored payload of a DLQ message after validation.
+        Editing is allowed only for the Dead Letter Queue; a validation refusal comes
+        with the `DeadLetterReason` code in `reason`.
+      operationId: updateQueueMessage
+      parameters:
+      - description: Queue type
+        in: path
+        name: queueType
+        required: true
+        schema:
+          enum:
+          - QueueJobs
+          - DelayJobs
+          - DeadLetterJobs
+          type: string
+      - description: Message id
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - description: Action (job_type) name
+        in: query
+        name: action
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              description: Any JSON value
+        description: 'New message payload: a JSON object with the task fields (`id`,
+          `user_id`, `type`, `payload`, `meta`)'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QueueMessageUpdateResponse'
+          description: The message payload is replaced
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unknown queue type, editing a non-DLQ queue, invalid JSON,
+            or a validation rejection
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: 'Authorization is missing or invalid: neither a Bearer token
+            nor a session cookie was accepted'
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: 'The endpoint is available to the web console only: a Bearer-only
+            request is rejected'
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Internal error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Redis is unavailable
+          headers:
+            Retry-After:
+              description: Seconds to wait before the next attempt
+              schema:
+                type: string
+      security:
+      - sessionCookie: []
+      summary: Replace the payload of a Dead Letter Queue message
+      tags:
+      - queue
+      x-audience: frontend
+  /api/v1/queue/{queueType}/requeue:
+    post:
+      description: Moves the listed `ids` from the Dead Letter Queue back to the main
+        queue, or the whole queue when `all` is true. `skipped` is always present
+        and lists the messages that could not be requeued with their machine reasons.
+      operationId: requeueQueueMessages
+      parameters:
+      - description: Queue type
+        in: path
+        name: queueType
+        required: true
+        schema:
+          enum:
+          - QueueJobs
+          - DelayJobs
+          - DeadLetterJobs
+          type: string
+      - description: Action (job_type) name
+        in: query
+        name: action
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QueueRequeueRequest'
+        description: Message ids to requeue, or all=true for the whole queue
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QueueRequeueResponse'
+          description: Requeued and skipped messages; `remaining` is present only
+            when `all` is true
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unknown queue type, or neither `ids` nor `all` is given (`ids_required`)
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: 'Authorization is missing or invalid: neither a Bearer token
+            nor a session cookie was accepted'
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: 'The endpoint is available to the web console only: a Bearer-only
+            request is rejected'
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Internal error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Redis is unavailable
+          headers:
+            Retry-After:
+              description: Seconds to wait before the next attempt
+              schema:
+                type: string
+      security:
+      - sessionCookie: []
+      summary: Requeue Dead Letter Queue messages
+      tags:
+      - queue
+      x-audience: frontend
+  /api/v1/queue/length:
+    get:
+      description: Returns the number of pending messages in the queue. `DelayJobs`
+        requires `action`; the other queue types ignore it.
+      operationId: getQueueLength
+      parameters:
+      - description: Queue type
+        in: query
+        name: type
+        required: true
+        schema:
+          enum:
+          - QueueJobs
+          - DelayJobs
+          - DeadLetterJobs
+          type: string
+      - description: Action name; required for `DelayJobs`
+        in: query
+        name: action
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QueueLengthResponse'
+          description: Queue length
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Missing `type`, unknown queue type, or missing `action` for
+            `DelayJobs`
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: 'Authorization is missing or invalid: neither a Bearer token
+            nor a session cookie was accepted'
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: 'The endpoint is available to the web console only: a Bearer-only
+            request is rejected'
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Internal error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Redis is unavailable
+          headers:
+            Retry-After:
+              description: Seconds to wait before the next attempt
+              schema:
+                type: string
+      security:
+      - sessionCookie: []
+      summary: Get the length of a queue
+      tags:
+      - queue
+      x-audience: frontend
+servers:
+- description: Local default (the web server port)
+  url: http://localhost:8080
+tags:
+- description: Sign-in and session state of the web console
+  name: auth
+- description: Task admission, job status and management
+  name: jobs
+- description: Polling of the execution result by task id
+  name: executions
+- description: CronJobs built from the Actions
+  name: cronjobs
+- description: Actions of the web console
+  name: actions
+- description: ActionExecution records and webhook delivery control
+  name: action-executions
+- description: Queue state and Dead Letter Queue operations
+  name: queue

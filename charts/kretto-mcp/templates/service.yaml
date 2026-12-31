@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "kretto-mcp.fullname" . }}
+  labels:
+    {{- include "kretto-mcp.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.service.type }}
+  ports:
+    - name: http
+      port: {{ .Values.service.port }}
+      protocol: TCP
+      targetPort: http
+      {{- if (and (eq .Values.service.type "NodePort") .Values.service.nodePort) }}
+      nodePort: {{ .Values.service.nodePort }}
+      {{- end }}
+
+    {{- if .Values.metrics.enabled }}
+    - name: metrics
+      port: {{ .Values.metrics.servicePort | default .Values.metrics.port }}
+      protocol: TCP
+      targetPort: metrics
+      {{- if (and (eq .Values.service.type "NodePort") .Values.metrics.nodePort) }}
+      nodePort: {{ .Values.metrics.nodePort }}
+      {{- end }}
+    {{- end }}
+
+  selector:
+    {{- include "kretto-mcp.selectorLabels" . | nindent 4 }}

@@ -1,0 +1,35 @@
+apiVersion: v2
+name: kretto-mcp
+description: >-
+  MCP server for kretto: exposes kretto jobs, executions, cronjobs and Actions to MCP clients
+  (LLM agents) over the Streamable HTTP transport.
+home: https://github.com/kretto-io/kretto-mcp
+sources:
+  - https://github.com/kretto-io/kretto-mcp
+# Icon for Artifact Hub and chart repositories: the file in this chart directory, served by the public repo.
+icon: https://raw.githubusercontent.com/kretto-io/kretto-mcp/main/charts/kretto-mcp/icon.svg
+keywords:
+  - mcp
+  - model-context-protocol
+  - kretto
+  - llm
+  - ai
+
+# A chart can be either an 'application' or a 'library' chart.
+type: application
+
+# This is the chart version. This version number should be incremented each time you make changes
+# to the chart and its templates, including the app version.
+version: 0.31.0
+
+# Application version — the release tag (CI_COMMIT_TAG), used as the default for image.tag.
+# Keep it in sync with the release: a mismatch ships the wrong image by default.
+appVersion: "v0.31.0"
+
+# Artifact Hub metadata.
+annotations:
+  artifacthub.io/category: ai-machine-learning
+  artifacthub.io/license: Apache-2.0
+  artifacthub.io/changes: |
+    - kind: added
+      description: Initial chart release

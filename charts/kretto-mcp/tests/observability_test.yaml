@@ -1,0 +1,102 @@
+# Metrics contract: the /metrics listener is opt-in, its port is separate from the MCP port, and the
+# ServiceMonitor scrapes protobuf so the native histograms are not blind on a text scrape.
+suite: metrics endpoint and ServiceMonitor
+templates:
+  - templates/deployment.yaml
+  - templates/service.yaml
+  - templates/servicemonitor.yaml
+release:
+  name: kretto-mcp
+  namespace: kretto-mcp
+tests:
+  - it: serves no metrics by default
+    template: templates/deployment.yaml
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[0].env[?(@.name == "METRICS_ADDR")]
+      - notExists:
+          path: spec.template.spec.containers[0].ports[?(@.name == "metrics")]
+
+  - it: binds the metrics listener to a separate port when enabled
+    set:
+      metrics.enabled: true
+    templates:
+      - templates/deployment.yaml
+      - templates/service.yaml
+    asserts:
+      - isKind:
+          of: Deployment
+        template: templates/deployment.yaml
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: METRICS_ADDR
+            value: ":9091"
+        template: templates/deployment.yaml
+      - contains:
+          path: spec.template.spec.containers[0].ports
+          content:
+            name: metrics
+            containerPort: 9091
+            protocol: TCP
+        template: templates/deployment.yaml
+      - contains:
+          path: spec.ports
+          content:
+            name: metrics
+            port: 9091
+            protocol: TCP
+            targetPort: metrics
+        template: templates/service.yaml
+
+  - it: refuses a metrics port that collides with the MCP port
+    set:
+      metrics.enabled: true
+      metrics.port: 8081
+    template: templates/deployment.yaml
+    asserts:
+      - failedTemplate:
+          errorMessage: "metrics.port must differ from service.port: /metrics is served by a separate listener"
+
+  - it: renders no ServiceMonitor without metrics
+    set:
+      metrics.serviceMonitor.enabled: true
+    templates:
+      - templates/servicemonitor.yaml
+    asserts:
+      - hasDocuments:
+          count: 0
+        template: templates/servicemonitor.yaml
+
+  - it: renders a ServiceMonitor that scrapes the metrics port over protobuf
+    set:
+      metrics.enabled: true
+      metrics.serviceMonitor.enabled: true
+      metrics.serviceMonitor.labels:
+        release: kube-prometheus-stack
+    templates:
+      - templates/servicemonitor.yaml
+    asserts:
+      - hasDocuments:
+          count: 1
+        template: templates/servicemonitor.yaml
+      - isKind:
+          of: ServiceMonitor
+        template: templates/servicemonitor.yaml
+      - equal:
+          path: metadata.labels.release
+          value: kube-prometheus-stack
+        template: templates/servicemonitor.yaml
+      - equal:
+          path: spec.endpoints[0].port
+          value: metrics
+        template: templates/servicemonitor.yaml
+      - equal:
+          path: spec.endpoints[0].path
+          value: /metrics
+        template: templates/servicemonitor.yaml
+      - equal:
+          path: spec.endpoints[0].scrapeProtocols
+          value:
+            - ProtobufDelim
+        template: templates/servicemonitor.yaml

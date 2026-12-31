@@ -1,0 +1,81 @@
+{{- $fullname := include "kretto-mcp.fullname" . -}}
+🎯 **kretto-mcp**
+----------------
+Release name: {{ .Release.Name }}
+Namespace: {{ .Release.Namespace }}
+Image: {{ include "kretto-mcp.image" (dict "root" . "image" .Values.image) }}
+Service: {{ $fullname }} (type: {{ .Values.service.type }}, port: {{ .Values.service.port }})
+MCP endpoint: {{ if .Values.http.tls.secretName }}https{{ else }}http{{ end }}://{{ $fullname }}:{{ .Values.service.port }}/mcp
+kretto API: {{ .Values.kretto.url }}
+Tool exposure: {{ .Values.tools }}
+Replicas: {{ .Values.replicaCount }}
+
+🔒 **MCP endpoint authentication**
+---------------------------------
+{{- if .Values.http.forwardToken }}
+Mode: passthrough — every kretto call carries the bearer token of the MCP HTTP request
+{{- if .Values.http.toolProfiles }}
+Tool profiles: {{ .Values.http.toolProfiles }}
+{{- end }}
+{{- else if .Values.http.auth.secretName }}
+Mode: static — the gate token comes from the Secret {{ .Values.http.auth.secretName }} (key: {{ .Values.http.auth.secretKey }})
+{{- if .Values.kretto.tokenSecretName }}
+kretto token: from the Secret {{ .Values.kretto.tokenSecretName }} (key: {{ .Values.kretto.tokenSecretKey }})
+{{- else }}
+kretto token: not configured (kretto.tokenSecretName is empty) — the calls go without a bearer token
+{{- end }}
+{{- else }}
+Mode: NONE — neither http.auth.secretName nor http.forwardToken is set.
+{{- if .Values.kretto.tokenSecretName }}
+kretto token: from the Secret {{ .Values.kretto.tokenSecretName }} (key: {{ .Values.kretto.tokenSecretKey }})
+{{- end }}
+The server refuses to listen on a non-loopback address without a gate or token forwarding and
+restarts in a CrashLoop: set http.auth.secretName (static gate) or http.forwardToken=true.
+{{- end }}
+{{- if .Values.http.forwardToken }}
+kretto token: taken from the MCP HTTP request (no KRETTO_TOKEN env is rendered)
+{{- end }}
+
+🔌 **Quick check**
+------------------
+kubectl port-forward --namespace {{ .Release.Namespace }} svc/{{ $fullname }} {{ .Values.service.port }}:{{ .Values.service.port }}
+Then:
+  curl -sS {{ if .Values.http.tls.secretName }}--cacert ca.crt {{ end }}http{{ if .Values.http.tls.secretName }}s{{ end }}://127.0.0.1:{{ .Values.service.port }}/healthz   # ok
+  # MCP endpoints expect: Authorization: Bearer <token>
+
+⚠️ **Exposure reminders**
+------------------------
+{{- if .Values.ingress.enabled }}
+- Ingress is enabled: set http.trustedProxies to the CIDR of the Ingress/gateway pods, otherwise the
+  failure limiter keys every client to the Ingress pod address (one bad client blocks everybody).
+- Terminate TLS in the Ingress (or set http.tls.secretName for HTTPS inside the pod): the endpoint
+  serves plain HTTP at the pod otherwise and logs a warning.
+{{- else }}
+- TLS terminates in front of the pod (Ingress/gateway) or via http.tls.secretName; a plain HTTP
+  endpoint on a non-loopback address is reported with a warning at start.
+{{- end }}
+{{- if and (gt (int .Values.replicaCount) 1) (not .Values.http.stateless) }}
+- replicaCount={{ .Values.replicaCount }} with stateful MCP sessions (http.stateless=false): requests
+  must stick to a pod by the Mcp-Session-Id header, or set http.stateless=true.
+{{- end }}
+
+📊 **Metrics**
+--------------
+{{- if .Values.metrics.enabled }}
+Metrics: enabled on :{{ .Values.metrics.port }}{{ .Values.metrics.path }}
+That is a separate listener (METRICS_ADDR): the labels are tool names, result, method, route
+template and code; histograms are native only (protobuf scraping, Prometheus >= 3).
+{{- if .Values.metrics.serviceMonitor.enabled }}
+ServiceMonitor: enabled (scrape interval: {{ .Values.metrics.serviceMonitor.interval }})
+{{- else }}
+ServiceMonitor: disabled
+{{- end }}
+{{- else }}
+Metrics: disabled (METRICS_ADDR is not set; the server serves no /metrics and counts nothing)
+{{- end }}
+
+📋 **Useful commands**
+----------------------
+kubectl get pods --namespace {{ .Release.Namespace }} -l "app.kubernetes.io/instance={{ .Release.Name }}"
+kubectl logs --namespace {{ .Release.Namespace }} -l "app.kubernetes.io/instance={{ .Release.Name }}"
+kubectl describe deployment --namespace {{ .Release.Namespace }} {{ $fullname }}

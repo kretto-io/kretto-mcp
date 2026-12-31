@@ -1,0 +1,63 @@
+kretto Trademark Policy
+
+The name "kretto" and the kretto logo (icon.svg) are trademarks of Konstantin
+Samutichev (the "Project Owner"); below they are called the "kretto marks".
+
+THE SOFTWARE LICENSE DOES NOT COVER THE MARKS
+
+The kretto source code is published under the Apache License 2.0 (see the
+LICENSE file). A copyright license, including an open-source license, does not
+include any right to use the names, trademarks or logos of the copyright owner
+(Apache License 2.0, Section 6). Use of the kretto marks is governed by this
+policy.
+
+USE ALLOWED WITHOUT PERMISSION
+
+You may use the kretto marks:
+
+- to refer to the project — in articles, talks, documentation, issues and
+  package descriptions — as long as the reference is accurate and is not
+  misleading;
+- to describe a relationship — stating that your product is "based on kretto",
+  "compatible with kretto", "for kretto" or "works with kretto", provided it
+  is clear that it is your own product and not the official kretto
+  distribution;
+- in ordinary operational use — deploying kretto, naming a Helm release,
+  namespace, cluster or internal deployment "kretto", and mentioning the
+  project in internal documentation;
+- in unmodified distributions — unmodified copies of the kretto source code
+  and release artifacts may keep the name and the logo.
+
+USE THAT REQUIRES WRITTEN PERMISSION
+
+Without prior written permission from the Project Owner you may not:
+
+- use the kretto marks in the name of a fork, a product, a company, a domain
+  name, a social-media handle or a commercial service you offer, or in a name
+  confusingly similar to "kretto";
+- use the kretto logo in a modified version of the source code or in your own
+  product, or in any way that suggests endorsement, sponsorship or affiliation
+  with the Project Owner;
+- use the kretto marks in a misleading way or in a way that implies the
+  official kretto project is the source of your product.
+
+Distributions that modify the source code must be published under a different
+name and must not use the kretto logo; they may state that they are "based on
+kretto" as described above.
+
+PERMISSION REQUESTS AND REPORTS OF MISUSE
+
+Requests for any use not covered by this policy, and reports of misuse, can be
+sent by opening an issue in this repository. No response does not mean consent:
+permission is granted only in writing.
+
+DISCLAIMER AND CHANGES
+
+The kretto marks are provided "as is". The Project Owner does not warrant that
+their use does not infringe the rights of third parties and is not liable for
+any claims relating to such use. The absence of a TM symbol does not waive any
+rights.
+
+All rights not expressly granted in this policy are reserved. The Project Owner
+may update this policy at any time; the current version is always the one in
+this file.

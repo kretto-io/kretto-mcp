@@ -1,0 +1,9 @@
+# oapi-codegen configuration for the vendored kretto HTTP API specification
+package: oapi
+output: internal/kretto/oapi/kretto.gen.go
+generate:
+  models: true
+  client: true
+output-options:
+  skip-prune: false
+  response-type-suffix: Resp

@@ -1,0 +1,68 @@
+name: CodeQL
+
+on:
+  pull_request:
+    branches: [main]
+  merge_group:
+  schedule:
+    - cron: "0 4 * * 1"
+
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  # Charts, markdown and issue templates have nothing to analyze. The job-level `if` of the
+  # analysis job needs this flag: a path filter on the trigger would leave the required check
+  # (Analyze (go)) unreported, while a skipped job still reports a successful conclusion.
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      go: ${{ steps.diff.outputs.go }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Detect changed areas
+        id: diff
+        run: |
+          go=true
+          case "${{ github.event_name }}" in
+            pull_request) base="${{ github.event.pull_request.base.sha }}" ;;
+            merge_group) base="${{ github.event.merge_group.base_sha }}" ;;
+            *) base="" ;;
+          esac
+          if [ -n "$base" ] && git cat-file -e "$base^{commit}" 2>/dev/null; then
+            files=$(git diff --name-only "$base" HEAD)
+            # charts / markdown / issue templates only: nothing to analyze
+            if [ -z "$files" ] || ! echo "$files" | grep -qvE '^(charts/|.*\.md$|\.github/ISSUE_TEMPLATE/)'; then
+              go=false
+            fi
+          fi
+          echo "go=$go" >> "$GITHUB_OUTPUT"
+
+  analyze-go:
+    name: Analyze (go)
+    needs: changes
+    # Code scanning needs GitHub Advanced Security on private repositories; skipped until public.
+    if: github.event.repository.visibility == 'public' && needs.changes.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: go
+          build-mode: manual
+      - name: Build Go
+        run: go build ./...
+      - uses: github/codeql-action/analyze@v4

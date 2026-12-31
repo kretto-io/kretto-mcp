@@ -1,0 +1,58 @@
+# Ingress contract: disabled by default, and when enabled it points at the MCP Service port.
+suite: ingress
+templates:
+  - templates/ingress.yaml
+release:
+  name: kretto-mcp
+  namespace: kretto-mcp
+tests:
+  - it: renders no Ingress by default
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: renders an Ingress for the configured host and the Service port
+    set:
+      ingress.enabled: true
+      service.port: 9000
+      ingress.hosts:
+        - host: mcp.example.com
+          paths:
+            - path: /mcp
+              pathType: Prefix
+    asserts:
+      - hasDocuments:
+          count: 1
+      - isKind:
+          of: Ingress
+      - equal:
+          path: spec.rules[0].host
+          value: mcp.example.com
+      - equal:
+          path: spec.rules[0].http.paths[0].path
+          value: /mcp
+      - equal:
+          path: spec.rules[0].http.paths[0].backend.service.name
+          value: kretto-mcp
+      - equal:
+          path: spec.rules[0].http.paths[0].backend.service.port.number
+          value: 9000
+
+  - it: renders the TLS block and the ingress class
+    set:
+      ingress.enabled: true
+      ingress.className: nginx
+      ingress.tls:
+        - secretName: kretto-mcp-tls
+          hosts:
+            - mcp.example.com
+    asserts:
+      - equal:
+          path: spec.ingressClassName
+          value: nginx
+      - equal:
+          path: spec.tls[0].secretName
+          value: kretto-mcp-tls
+      - equal:
+          path: spec.tls[0].hosts[0]
+          value: mcp.example.com

@@ -1,0 +1,7 @@
+kretto-mcp
+Copyright 2026 Konstantin Samutichev
+
+This product includes software derived from the kretto project
+(https://github.com/kretto-io/kretto), licensed under the Apache License 2.0:
+internal/ttlmap, internal/ratelimit, internal/files, internal/hotvalue,
+internal/tlsconfig, internal/tlsconfig/hotreload and internal/testutil.

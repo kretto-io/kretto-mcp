@@ -1,0 +1,82 @@
+name: Bug report
+description: Report something that behaves differently from what you expect
+title: "[BUG] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping make kretto-mcp better! Please fill in the fields below.
+
+        - Do not paste tokens, passwords or other secrets — redact them before submitting.
+        - Found a security vulnerability? Follow SECURITY.md instead of opening a public issue.
+
+  - type: textarea
+    id: describe
+    attributes:
+      label: What happened
+      description: What you were doing and what went wrong.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: The MCP client, the tool call and the arguments that trigger the bug (redact tokens).
+      placeholder: |
+        1. Configure the server with ...
+        2. Call kretto_list_jobs with ...
+        3. Observe ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+      description: What should happen instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Fill in the fields that apply.
+      value: |
+        - kretto-mcp version (release tag or binary): `release` field of the startup log
+        - Installation: binary / Helm chart charts/kretto-mcp / container image / other:
+        - Transport: stdio / Streamable HTTP (`-http-addr`)
+        - MCP endpoint authentication: static gate / forward token + profiles / stdio
+        - Tool exposure: `-tools` / `TOOLS` value; write contours, if any:
+        - MCP client (name and version):
+        - kretto version and installation:
+      render: markdown
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs and configuration
+      description: Server stderr log, the MCP tool call and response, the Helm values (redact secrets).
+      render: shell
+    validations:
+      required: false
+
+  - type: textarea
+    id: workaround
+    attributes:
+      label: Workaround / mitigation
+      description: Any workaround or mitigation you have found.
+    validations:
+      required: false
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Anything else that helps to understand the problem.
+    validations:
+      required: false

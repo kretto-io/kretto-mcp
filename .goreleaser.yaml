@@ -1,0 +1,94 @@
+version: 2
+
+project_name: kretto-mcp
+
+builds:
+  - id: kretto-mcp
+    main: .
+    binary: kretto-mcp
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    flags:
+      - -trimpath
+      - -buildvcs=false
+    ldflags:
+      - -s -w
+      - -X kretto-mcp/version.Release={{ .Version }}
+      - -X kretto-mcp/version.Commit={{ .ShortCommit }}
+      - -X kretto-mcp/version.BuildTime={{ .Date }}
+    # The runner disk is 14 GB and GOCACHE grows for every target: drop it after each target.
+    hooks:
+      post:
+        - go clean -cache
+
+archives:
+  - id: kretto-mcp
+    ids:
+      - kretto-mcp
+    formats:
+      - tar.gz
+    format_overrides:
+      - goos: windows
+        formats:
+          - zip
+    name_template: "kretto-mcp_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+
+checksum:
+  name_template: checksums.txt
+  algorithm: sha256
+
+changelog:
+  use: github
+  sort: asc
+  # Short commit hash in entries (0 = the full 40-char hash).
+  abbrev: 7
+  # @username comes from the GitHub API; the git fallback (no previous tag) has no usernames, so
+  # there we take the local part of a GitHub noreply email.
+  format: '{{ .SHA }}: {{ .Message }} ({{ with .AuthorUsername }}@{{ . }}{{ else }}{{ if contains .AuthorEmail "users.noreply.github.com" }}@{{ index (split .AuthorEmail "@") 0 }}{{ else }}{{ .AuthorName }}{{ end }}{{ end }})'
+  filters:
+    exclude:
+      # Conventional Commits these types, with or without a scope: docs:, test(chart):, chore(deps):, ci: ...
+      - "^(docs|test|chore|ci)(\\([^)]*\\))?!?:"
+  groups:
+    - title: Features
+      regexp: '^.*?feat(\([[:word:]]+\))??!?:.+$'
+      order: 0
+    - title: Bug Fixes
+      regexp: '^.*?fix(\([[:word:]]+\))??!?:.+$'
+      order: 1
+    - title: Others
+      order: 999
+
+release:
+  # The image and the chart are not Release assets; point the reader to the registries.
+  header: |
+    ## Container image
+
+    `ghcr.io/kretto-io/kretto-mcp:{{ .Tag }}` — linux/amd64, linux/arm64, signed with cosign (keyless).
+
+    ## Helm chart
+
+    `oci://ghcr.io/kretto-io/charts/kretto-mcp`
+  footer: |
+    Verify the image:
+
+    ```sh
+    cosign verify ghcr.io/kretto-io/kretto-mcp:{{ .Tag }} \
+      --certificate-identity-regexp='https://github.com/kretto-io/kretto-mcp/.github/workflows/release.yml@refs/tags/{{ .Tag }}' \
+      --certificate-oidc-issuer='https://token.actions.githubusercontent.com'
+    ```
+  github:
+    owner: kretto-io
+    name: kretto-mcp
+  draft: false
+  prerelease: auto
+
+snapshot:
+  version_template: "{{ incpatch .Version }}-next"

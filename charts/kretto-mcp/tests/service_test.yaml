@@ -1,0 +1,71 @@
+# Service and identity contract: one HTTP port unless metrics are enabled, selectors match the pod.
+suite: service and service account
+templates:
+  - templates/service.yaml
+  - templates/serviceaccount.yaml
+release:
+  name: kretto-mcp
+  namespace: kretto-mcp
+tests:
+  - it: exposes the MCP port with the selector labels of the pod
+    template: templates/service.yaml
+    asserts:
+      - isKind:
+          of: Service
+      - equal:
+          path: spec.ports[0].name
+          value: http
+      - equal:
+          path: spec.ports[0].port
+          value: 8081
+      - equal:
+          path: spec.ports[0].targetPort
+          value: http
+      - equal:
+          path: spec.selector
+          value:
+            app.kubernetes.io/name: kretto-mcp
+            app.kubernetes.io/instance: kretto-mcp
+
+  - it: honours service.type, nodePort and a separate metrics service port
+    set:
+      service.type: NodePort
+      service.nodePort: 30081
+      metrics.enabled: true
+      metrics.port: 9091
+      metrics.servicePort: 9191
+      metrics.nodePort: 30091
+    template: templates/service.yaml
+    asserts:
+      - equal:
+          path: spec.type
+          value: NodePort
+      - equal:
+          path: spec.ports[0].nodePort
+          value: 30081
+      - equal:
+          path: spec.ports[1].name
+          value: metrics
+      - equal:
+          path: spec.ports[1].port
+          value: 9191
+      - equal:
+          path: spec.ports[1].nodePort
+          value: 30091
+
+  - it: creates a service account by default and honours create=false
+    template: templates/serviceaccount.yaml
+    asserts:
+      - isKind:
+          of: ServiceAccount
+      - equal:
+          path: metadata.name
+          value: kretto-mcp
+
+  - it: renders no service account when create is false
+    set:
+      serviceAccount.create: false
+    template: templates/serviceaccount.yaml
+    asserts:
+      - hasDocuments:
+          count: 0

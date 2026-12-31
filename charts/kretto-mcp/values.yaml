@@ -1,0 +1,200 @@
+# Global settings (the registry and imagePullSecrets override the per-image values)
+global:
+  registry: ""
+  imagePullSecrets: []
+
+replicaCount: 1
+
+# Maximum pod graceful shutdown time (k8s default is 30s).
+terminationGracePeriodSeconds: 30
+
+image:
+  registry: ghcr.io
+  repository: kretto-io/kretto-mcp
+  # Immutable release tag (not `latest`). Keep in sync with appVersion/CI_COMMIT_TAG.
+  tag: "v0.31.0"
+  # When set, the digest wins over the tag: kubelet pulls by digest, the tag stays for humans.
+  digest: ""
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+podAnnotations: {}
+podLabels: {}
+
+# Extra volumes and mounts for file-based settings (the OTLP CA and client certificate, the MCP
+# TLS certificate) — such secrets are mounted as files, never passed via env.
+extraVolumes: []
+extraVolumeMounts: []
+
+# Env entries passed to the container verbatim (name/value or valueFrom); an explicit entry wins
+# over the generated one with the same name.
+env: []
+
+# Additional env sources (ConfigMap/Secret) on top of env, envRenderConfigMap and envRenderSecret.
+# Example: extraEnvFrom: [{ configMapRef: { name: kretto-mcp-extra-env } }]
+extraEnvFrom: []
+
+# Env map rendered into a ConfigMap `<fullname>-env-config` and attached with envFrom
+# (keys are env variable names, values are tpl-rendered).
+envRenderConfigMap: {}
+
+# Env map rendered into a Secret `<fullname>-env` and attached with envFrom (keys are env variable
+# names, values are tpl-rendered). Credentials of the kretto-mcp modes live in existing Secrets
+# (kretto.tokenSecretName, http.auth.secretName), not here.
+envRenderSecret: {}
+
+# Extra container arguments appended after the generated ones.
+extraArgs: []
+
+# Extra containers for the pod (full container spec); env and resources are not managed by the chart.
+extraContainers: []
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+service:
+  type: ClusterIP
+  port: 8081
+  # nodePort: 30081   # used only when type=NodePort
+
+# kretto HTTP API: the server calls it with the MCP service identity (static mode) or with the
+# bearer token of the MCP HTTP request (http.forwardToken=true).
+kretto:
+  url: http://kretto.kretto.svc:8080
+  # Static mode: existing Secret with the kretto bearer token of the MCP service identity. Create
+  # the token on the kretto side as bearer-token-kretto-mcp (see the README) and put the same value
+  # into the Secret key below. With http.forwardToken=true the token comes from the request and no
+  # KRETTO_TOKEN env is generated: the two modes are mutually exclusive.
+  tokenSecretName: ""
+  tokenSecretKey: kretto-token
+
+# Tool exposure: contour names (jobs, executions, cronjobs, actions) separated by commas; the
+# ":write" suffix adds the write tools of that contour, "all" means every contour. The default
+# keeps every contour read-only.
+tools: all
+
+http:
+  # MCP Streamable HTTP is always on in the chart: /mcp for the protocol, /healthz for the probes.
+  # stateless=true serves MCP without sessions: no Mcp-Session-Id is issued, any number of
+  # replicas behind a plain load balancer works, the audit falls back to user_agent.
+  stateless: false
+  # Idle timeout of an MCP HTTP session (Go duration, positive)
+  sessionTimeout: 30m
+  # CIDRs of the reverse proxies whose X-Forwarded-For / X-Real-IP carry the client address
+  # (the failure limiter and the logs); comma-separated
+  trustedProxies: ""
+  auth:
+    # Static gate: existing Secret with the bearer token the MCP HTTP clients must present. The
+    # token protects the endpoint itself and is never forwarded to kretto. Non-loopback listen
+    # address without a gate or forwardToken refuses to start, so the chart fails the render.
+    secretName: ""
+    secretKey: http-auth-token
+  # Passthrough: every kretto call carries the bearer token of the MCP HTTP request instead of a
+  # configured one. The token is checked through kretto (GET /api/v1/auth/status) and the MCP
+  # session is bound to the caller identity. Mutually exclusive with kretto.tokenSecretName and
+  # with http.auth.secretName.
+  forwardToken: false
+  # Tool exposure per kretto API client: "name=contours;name=contours" (for example
+  # "mcp-ro=all;mcp-rw=all:write"); the name is the bearer-token-<name> Secret key suffix of
+  # kretto. Requires http.forwardToken=true.
+  toolProfiles: ""
+  tls:
+    # Serve /mcp and /healthz over HTTPS inside the pod: existing Secret with tls.crt and tls.key,
+    # mounted as files (the certificate is hot-reloaded every tlsReloadInterval). TLS usually
+    # terminates in the Ingress instead — then this block stays empty.
+    secretName: ""
+    mountPath: /etc/kretto-mcp/tls
+
+# Period the TLS material files (the MCP certificate, the OTLP CA and client certificate) are
+# checked for changes
+tlsReloadInterval: 1m
+
+log:
+  level: info
+  encoding: json
+
+metrics:
+  # enabled=true renders a separate /metrics listener on metrics.port (METRICS_ADDR); enabled=false
+  # serves no /metrics at all and counts nothing. The port must differ from service.port.
+  enabled: false
+  port: 9091
+  path: /metrics
+  # nodePort: 30091     # Service NodePort for metrics, used only when service.type=NodePort
+  # servicePort: 9091   # Service port for metrics; defaults to metrics.port
+  serviceMonitor:
+    enabled: false
+    interval: 30s
+    scrapeTimeout: 10s
+    honorLabels: false
+    # scrapeProtocols — scrape protocol. Native histograms are transported over protobuf only, so
+    # the list is non-empty by default: without it there are no histograms at all (only
+    # `_sum`/`_count`, no quantiles).
+    scrapeProtocols:
+      - ProtobufDelim
+    labels: {}
+    annotations: {}
+    relabelings: []
+    metricRelabelings: []
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts:
+    - host: kretto-mcp.local
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+# Idle RSS is ~15 MB: keep limits.memory above it and GOMEMLIMIT below it.
+resources:
+  limits:
+    memory: 64Mi
+  requests:
+    cpu: 50m
+    memory: 16Mi
+
+# GOMEMLIMIT = resources.limits.memory × ratio; must stay below limits.memory. enabled needs
+# resources.limits.memory (bytes or Ki/Mi/Gi/Ti/k/M/G/T); a GOMEMLIMIT entry in env wins.
+goMemLimit:
+  enabled: true
+  ratio: 0.9
+
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+nodeSelector: {}
+affinity: {}
+tolerations: []
+hostAliases: []
+
+probes:
+  livenessProbe:
+    path: /healthz
+    initialDelaySeconds: 10
+    periodSeconds: 10
+    timeoutSeconds: 3
+    successThreshold: 1
+    failureThreshold: 3
+
+  readinessProbe:
+    path: /healthz
+    initialDelaySeconds: 3
+    periodSeconds: 10
+    timeoutSeconds: 3
+    successThreshold: 1
+    failureThreshold: 3

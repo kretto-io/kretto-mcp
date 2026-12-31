@@ -1,0 +1,183 @@
+{{- include "kretto-mcp.validate" . }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "kretto-mcp.fullname" . }}
+  labels:
+    {{- include "kretto-mcp.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "kretto-mcp.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      labels:
+        {{- include "kretto-mcp.selectorLabels" . | nindent 8 }}
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with include "kretto-mcp.imagePullSecrets" . }}
+      {{ . | nindent 6 }}
+      {{- end }}
+      serviceAccountName: {{ include "kretto-mcp.serviceAccountName" . }}
+      terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
+      # Non-default on purpose: Docker-link variables (enableServiceLinks) would let a Service named
+      # `kretto` or `metrics` override KRETTO_URL/METRICS_ADDR and break startup.
+      enableServiceLinks: false
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      dnsConfig:
+        options:
+          - name: ndots
+            value: '1'
+      containers:
+        - name: {{ .Chart.Name }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          image: {{ include "kretto-mcp.image" (dict "root" . "image" .Values.image) }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          {{- with .Values.extraArgs }}
+          args:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.service.port }}
+              protocol: TCP
+            {{- if .Values.metrics.enabled }}
+            - name: metrics
+              containerPort: {{ .Values.metrics.port }}
+              protocol: TCP
+            {{- end }}
+          {{- with .Values.probes.livenessProbe }}
+          livenessProbe:
+            httpGet:
+              path: {{ .path }}
+              port: http
+              scheme: {{ include "kretto-mcp.probeScheme" $ }}
+            initialDelaySeconds: {{ .initialDelaySeconds }}
+            periodSeconds: {{ .periodSeconds }}
+            timeoutSeconds: {{ .timeoutSeconds }}
+            successThreshold: {{ .successThreshold }}
+            failureThreshold: {{ .failureThreshold }}
+          {{- end }}
+          {{- with .Values.probes.readinessProbe }}
+          readinessProbe:
+            httpGet:
+              path: {{ .path }}
+              port: http
+              scheme: {{ include "kretto-mcp.probeScheme" $ }}
+            initialDelaySeconds: {{ .initialDelaySeconds }}
+            periodSeconds: {{ .periodSeconds }}
+            timeoutSeconds: {{ .timeoutSeconds }}
+            successThreshold: {{ .successThreshold }}
+            failureThreshold: {{ .failureThreshold }}
+          {{- end }}
+          {{- if or .Values.http.tls.secretName .Values.extraVolumeMounts }}
+          volumeMounts:
+            {{- with .Values.http.tls.secretName }}
+            - name: mcp-tls
+              mountPath: {{ $.Values.http.tls.mountPath }}
+              readOnly: true
+            {{- end }}
+            {{- with .Values.extraVolumeMounts }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          {{- end }}
+          {{- if or .Values.envRenderSecret .Values.envRenderConfigMap .Values.extraEnvFrom }}
+          envFrom:
+            {{- if .Values.envRenderSecret }}
+            - secretRef:
+                name: {{ include "kretto-mcp.fullname" . }}-env
+            {{- end }}
+            {{- if .Values.envRenderConfigMap }}
+            - configMapRef:
+                name: {{ include "kretto-mcp.envConfigMapName" . }}
+            {{- end }}
+            {{- with .Values.extraEnvFrom }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          {{- end }}
+          env:
+            {{- with .Values.env }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+            {{- include "kretto-mcp.envLiteral" (dict "ctx" . "name" "KRETTO_URL" "value" .Values.kretto.url) | nindent 12 }}
+            {{- if not .Values.http.forwardToken }}
+            {{- with .Values.kretto.tokenSecretName }}
+            {{- include "kretto-mcp.envSecretKeyRef" (dict "ctx" $ "name" "KRETTO_TOKEN" "secret" . "key" $.Values.kretto.tokenSecretKey) | nindent 12 }}
+            {{- end }}
+            {{- end }}
+            {{- include "kretto-mcp.envLiteral" (dict "ctx" . "name" "HTTP_ADDR" "value" (printf ":%v" .Values.service.port)) | nindent 12 }}
+            {{- with .Values.http.auth.secretName }}
+            {{- include "kretto-mcp.envSecretKeyRef" (dict "ctx" $ "name" "HTTP_AUTH_TOKEN" "secret" . "key" $.Values.http.auth.secretKey) | nindent 12 }}
+            {{- end }}
+            {{- if .Values.http.forwardToken }}
+            {{- include "kretto-mcp.envLiteral" (dict "ctx" . "name" "HTTP_FORWARD_TOKEN" "value" "true") | nindent 12 }}
+            {{- end }}
+            {{- with .Values.http.toolProfiles }}
+            {{- include "kretto-mcp.envLiteral" (dict "ctx" $ "name" "HTTP_TOOL_PROFILES" "value" .) | nindent 12 }}
+            {{- end }}
+            {{- include "kretto-mcp.envLiteral" (dict "ctx" . "name" "HTTP_SESSION_TIMEOUT" "value" .Values.http.sessionTimeout) | nindent 12 }}
+            {{- if .Values.http.stateless }}
+            {{- include "kretto-mcp.envLiteral" (dict "ctx" . "name" "HTTP_STATELESS" "value" "true") | nindent 12 }}
+            {{- end }}
+            {{- with .Values.http.trustedProxies }}
+            {{- include "kretto-mcp.envLiteral" (dict "ctx" $ "name" "HTTP_TRUSTED_PROXIES" "value" .) | nindent 12 }}
+            {{- end }}
+            {{- with .Values.http.tls.secretName }}
+            {{- include "kretto-mcp.envLiteral" (dict "ctx" $ "name" "HTTP_TLS_CERT" "value" (printf "%s/tls.crt" $.Values.http.tls.mountPath)) | nindent 12 }}
+            {{- include "kretto-mcp.envLiteral" (dict "ctx" $ "name" "HTTP_TLS_KEY" "value" (printf "%s/tls.key" $.Values.http.tls.mountPath)) | nindent 12 }}
+            {{- end }}
+            {{- include "kretto-mcp.envLiteral" (dict "ctx" . "name" "TLS_RELOAD_INTERVAL" "value" .Values.tlsReloadInterval) | nindent 12 }}
+            {{- include "kretto-mcp.envLiteral" (dict "ctx" . "name" "TOOLS" "value" .Values.tools) | nindent 12 }}
+            {{- include "kretto-mcp.envLiteral" (dict "ctx" . "name" "LOG_LEVEL" "value" .Values.log.level) | nindent 12 }}
+            {{- include "kretto-mcp.envLiteral" (dict "ctx" . "name" "LOG_ENCODING" "value" .Values.log.encoding) | nindent 12 }}
+            {{- if .Values.metrics.enabled }}
+            {{- include "kretto-mcp.envLiteral" (dict "ctx" . "name" "METRICS_ADDR" "value" (printf ":%v" .Values.metrics.port)) | nindent 12 }}
+            {{- end }}
+            {{- include "kretto-mcp.goMemLimitEnv" . | nindent 12 }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+        {{- with .Values.extraContainers }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- if .Values.hostAliases }}
+      hostAliases:
+        {{- range .Values.hostAliases }}
+        - ip: {{ .ip }}
+          hostnames:
+          {{- range .hostNames }}
+          - {{ . }}
+          {{- end }}
+        {{- end }}
+      {{- end }}
+      {{- if or .Values.http.tls.secretName .Values.extraVolumes }}
+      volumes:
+        {{- with .Values.http.tls.secretName }}
+        - name: mcp-tls
+          secret:
+            secretName: {{ . }}
+        {{- end }}
+        {{- with .Values.extraVolumes }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      {{- end }}

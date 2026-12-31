@@ -1,0 +1,166 @@
+# Deployment contract: the rendered env the server reads, the derived GOMEMLIMIT, image and probes.
+suite: deployment env, memory and probes
+templates:
+  - templates/deployment.yaml
+release:
+  name: kretto-mcp
+  namespace: kretto-mcp
+tests:
+  - it: renders the image, the MCP listen address and the default read-only exposure
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: ghcr.io/kretto-io/kretto-mcp:v0.31.0
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: KRETTO_URL
+            value: "http://kretto.kretto.svc:8080"
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: HTTP_ADDR
+            value: ":8081"
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: TOOLS
+            value: "all"
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: HTTP_SESSION_TIMEOUT
+            value: "30m"
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: LOG_LEVEL
+            value: "info"
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: LOG_ENCODING
+            value: "json"
+
+  - it: derives the MCP listen address and the container port from service.port
+    set:
+      service.port: 9000
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: HTTP_ADDR
+            value: ":9000"
+      - contains:
+          path: spec.template.spec.containers[0].ports
+          content:
+            name: http
+            containerPort: 9000
+            protocol: TCP
+
+  - it: renders memory requests/limits and the derived GOMEMLIMIT
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].resources.limits.memory
+          value: 64Mi
+      - equal:
+          path: spec.template.spec.containers[0].resources.requests.memory
+          value: 16Mi
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: GOMEMLIMIT
+            value: "60397977"
+
+  - it: derives GOMEMLIMIT from resources.limits.memory and goMemLimit.ratio
+    set:
+      resources.limits.memory: 128Mi
+      goMemLimit.ratio: 0.5
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: GOMEMLIMIT
+            value: "67108864"
+
+  - it: omits GOMEMLIMIT when goMemLimit is disabled
+    set:
+      goMemLimit.enabled: false
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[0].env[?(@.name == "GOMEMLIMIT")]
+
+  - it: lets an explicit GOMEMLIMIT in env win over the derived value
+    set:
+      env:
+        - name: GOMEMLIMIT
+          value: 1Gi
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: GOMEMLIMIT
+            value: 1Gi
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: GOMEMLIMIT
+            value: "60397977"
+
+  - it: lets an explicit TOOLS entry in env win over the generated value
+    set:
+      env:
+        - name: TOOLS
+          value: jobs:write
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: TOOLS
+            value: "all"
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: TOOLS
+            value: jobs:write
+
+  - it: fails on an unsupported memory quantity
+    set:
+      resources.limits.memory: 64XB
+    asserts:
+      - failedTemplate:
+          errorMessage: 'resources.limits.memory="64XB": unsupported quantity, use bytes or Ki/Mi/Gi/Ti/k/M/G/T'
+
+  - it: fails when resources.limits.memory is missing while goMemLimit is enabled
+    set:
+      resources.limits.memory: null
+    asserts:
+      - failedTemplate:
+          errorMessage: "goMemLimit.enabled requires resources.limits.memory"
+
+  - it: probes /healthz over HTTP on the MCP port by default
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].livenessProbe.httpGet.path
+          value: /healthz
+      - equal:
+          path: spec.template.spec.containers[0].livenessProbe.httpGet.scheme
+          value: HTTP
+      - equal:
+          path: spec.template.spec.containers[0].readinessProbe.httpGet.port
+          value: http
+
+  - it: runs unprivileged with a read-only root filesystem by default
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext.runAsNonRoot
+          value: true
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.readOnlyRootFilesystem
+          value: true
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.allowPrivilegeEscalation
+          value: false
+      - equal:
+          path: spec.template.spec.enableServiceLinks
+          value: false

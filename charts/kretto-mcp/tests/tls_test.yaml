@@ -1,0 +1,86 @@
+# MCP endpoint TLS contract: the certificate Secret is mounted as files (never as env values) and
+# the probes switch to HTTPS, otherwise a plain HTTP probe would fail against a TLS listener.
+suite: endpoint TLS inside the pod
+templates:
+  - templates/deployment.yaml
+release:
+  name: kretto-mcp
+  namespace: kretto-mcp
+tests:
+  - it: mounts no certificate and keeps HTTP probes by default
+    asserts:
+      - notExists:
+          path: spec.template.spec.volumes
+      - notExists:
+          path: spec.template.spec.containers[0].volumeMounts
+      - notExists:
+          path: spec.template.spec.containers[0].env[?(@.name == "HTTP_TLS_CERT")]
+      - equal:
+          path: spec.template.spec.containers[0].livenessProbe.httpGet.scheme
+          value: HTTP
+
+  - it: mounts the certificate Secret and points the server to the files
+    set:
+      http.tls.secretName: kretto-mcp-tls
+    asserts:
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: mcp-tls
+            secret:
+              secretName: kretto-mcp-tls
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: mcp-tls
+            mountPath: /etc/kretto-mcp/tls
+            readOnly: true
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: HTTP_TLS_CERT
+            value: "/etc/kretto-mcp/tls/tls.crt"
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: HTTP_TLS_KEY
+            value: "/etc/kretto-mcp/tls/tls.key"
+
+  - it: renders the certificate paths the application reads as env, never the PEM itself
+    set:
+      http.tls.secretName: kretto-mcp-tls
+      http.tls.mountPath: /certs
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: HTTP_TLS_CERT
+            value: "/certs/tls.crt"
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: HTTP_TLS_KEY
+            value: "/certs/tls.key"
+      - notExists:
+          path: spec.template.spec.containers[0].env[?(@.name == "HTTP_TLS_KEY" && @.valueFrom)]
+
+  - it: switches the health probes to HTTPS when the endpoint serves TLS
+    set:
+      http.tls.secretName: kretto-mcp-tls
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].livenessProbe.httpGet.scheme
+          value: HTTPS
+      - equal:
+          path: spec.template.spec.containers[0].readinessProbe.httpGet.scheme
+          value: HTTPS
+
+  - it: passes the TLS material reload period
+    set:
+      tlsReloadInterval: 30s
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: TLS_RELOAD_INTERVAL
+            value: "30s"

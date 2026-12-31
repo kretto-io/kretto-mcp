@@ -1,0 +1,15 @@
+# Build output
+/kretto-mcp
+
+# Local env file read by -use-env-file (may contain KRETTO_TOKEN)
+.env
+
+# Test and coverage artifacts
+coverage.out
+*.test
+
+# GoReleaser output
+dist/
+
+# Packaged Helm chart (helm package)
+*.tgz
