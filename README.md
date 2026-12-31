@@ -5,7 +5,7 @@
 **An MCP server for [kretto](https://github.com/kretto-io/kretto): it gives an LLM agent the same view of jobs, executions, cronjobs and Actions the kretto HTTP API has — without handing the agent cluster credentials.**
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![MCP Registry](https://img.shields.io/badge/MCP_Registry-kretto--mcp-blue)](https://registry.modelcontextprotocol.io/?search=io.github.kretto-io%2Fkretto-mcp)
+[![MCP Registry](https://img.shields.io/badge/MCP_Registry-kretto--mcp-blue)](https://registry.modelcontextprotocol.io/?q=kretto-mcp)
 [![Artifact Hub](https://img.shields.io/endpoint?url=https://artifacthub.io/badge/repository/kretto-mcp)](https://artifacthub.io/packages/helm/kretto-mcp/kretto-mcp)
 
 kretto-mcp is a [Model Context Protocol](https://modelcontextprotocol.io) server that speaks to the
@@ -243,7 +243,7 @@ cosign keyless). The binary uses stdio unless `-http-addr` is given.
 
 The chart is listed on [Artifact Hub](https://artifacthub.io/packages/helm/kretto-mcp/kretto-mcp),
 the server metadata is in the official
-[MCP Registry](https://registry.modelcontextprotocol.io/?search=io.github.kretto-io%2Fkretto-mcp)
+[MCP Registry](https://registry.modelcontextprotocol.io/?q=kretto-mcp)
 (`io.github.kretto-io/kretto-mcp`).
 
 ## Contributing
